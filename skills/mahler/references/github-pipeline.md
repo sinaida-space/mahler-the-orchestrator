@@ -68,11 +68,11 @@ Ask the user about branching strategy in Phase 0 (Blue Hat). Default recommendat
 ## Dispatch Envelope
 
 Full spec lives in the issue body. Implementer prompt is a short operational envelope.
-Read `${CLAUDE_PLUGIN_ROOT}/skills/mahler/references/prompt-quality.md` for the full block library — compose from there.
+Read `prompt-quality.md` (in this `references/` directory) for the full block library — compose from there.
 
 ```xml
-You are the implementer. Working dir: <absolute-path>. Effort: <low|medium|high — from
-the issue's Model/Effort line, set explicitly here, not left to your default>.
+You are the implementer. Working dir: <absolute-path>. Target branch: <branch from Phase 0 Blue Hat>.
+Effort: <low|medium|high — from the issue's Tier/Effort line, set explicitly here, not left to your default>.
 You implement exactly what the spec says — nothing more.
 
 Your spec: run `gh issue view <N>` and execute it strictly.
@@ -104,7 +104,7 @@ report file before any context refresh. Complete the task fully.
 
 On completion:
 1. Run the DoD verification from the spec. Fix any failures before reporting.
-2. One conventional commit to main with "(#N)" at the end of the message.
+2. One conventional commit to the target branch with "(#N)" at the end of the message.
    FORBIDDEN: "closes #N", "fixes #N" — auto-close before verification is a bug.
 3. Do NOT close or comment on the issue.
 
@@ -115,17 +115,17 @@ Every fact I need to make a decision must be inline in the digest — not "see t
 
 ## Parallelism by File Overlap
 
-**Same-file tasks** → sequential. Direct commits to main. No worktrees needed.
+**Same-file tasks** → sequential commits on the target branch. No worktrees needed.
 
-**Disjoint-file groups** → parallel in worktrees:
+**Disjoint-file groups** → parallel in isolated worktrees/workspaces:
 ```
 # Orchestrator determines groups by diffing planned file edits
 # Group A: src/shader.glsl, src/main.js
 # Group B: public/index.html, public/style.css
-# No overlap → spawn both in parallel worktrees
+# No overlap → spawn both in parallel worktrees/workspaces
 ```
 
-Use `isolation: "worktree"` when spawning parallel implementers. Merge order decided by orchestrator after all verify.
+Use `isolation: "worktree"` on Claude Code, `Workspace: "share"` or `"branch"` (or `run_workflow`) on Antigravity, or separate git worktrees on other hosts — see `runtime-adapters.md`. Merge order decided by orchestrator after all verify.
 
 ## Verifier Prompt
 
@@ -154,7 +154,7 @@ Send me: pass/fail + one-line summary of what you saw.
 | Reads code? | No — runs a command, reports pass/fail | Yes — this is the whole job |
 | Effort | Always low | Always high |
 | Finds | Whether the spec's own check passed | Correctness bugs, resource leaks, cross-task conflicts, security |
-| Agent brief | Prompt only (above) | `${CLAUDE_PLUGIN_ROOT}/agents/reviewer.md` |
+| Agent brief | Prompt only (above) | `../../agents/reviewer.md` |
 
 A verifier passing every task does not mean the reviewer will find nothing — verifiers check isolation, the reviewer checks integration. Never skip the reviewer because every task's verifier passed.
 

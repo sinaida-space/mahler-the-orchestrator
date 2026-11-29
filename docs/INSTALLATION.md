@@ -2,99 +2,77 @@
 
 ## Prerequisites
 
-- Claude Code (CLI, desktop app, or IDE extension)
-- A Claude Code session ready to go
-- Git (optional, but easier)
+- Any supported coding agent: Claude Code, Antigravity, or any agent that discovers `~/.agents/skills/*/SKILL.md`
+- Git and GitHub CLI (`gh`) for the issue-first pipeline
 
-## Option 1: Quick Install (Recommended)
+## Option 1: universal setup (recommended)
+
+Keep one clone in `~/.claude/skills/mahler` and symlink the skill folder into `~/.agents/skills/mahler`. Claude Code loads the full plugin; Antigravity and every `~/.agents`-compatible agent load the exact same live skill with zero drift.
 
 ```bash
-# Clone the repository
-git clone https://github.com/sinaida-space/mahler-the-orchestrator.git
+# Clone into ~/.claude/skills/mahler
+mkdir -p ~/.claude/skills ~/.agents/skills
+git clone https://github.com/sinaida-space/mahler-the-orchestrator.git ~/.claude/skills/mahler
 
-# Copy the plugin to your Claude Code skills directory
-cp -r mahler-the-orchestrator ~/.claude/skills/mahler
-
-# If the directory doesn't exist yet, create it:
-# mkdir -p ~/.claude/skills
+# Link for Antigravity and any ~/.agents-compatible agent
+ln -sfn ~/.claude/skills/mahler/skills/mahler ~/.agents/skills/mahler
 ```
 
-## Option 2: Manual Install
+## Option 2: universal skills only (without Claude Code)
 
-1. Download the repository as ZIP
-2. Extract it
-3. Copy the `mahler` folder to `~/.claude/skills/`
+If you do not use Claude Code, clone anywhere (for example `~/mahler-the-orchestrator`) and symlink `skills/mahler` into `~/.agents/skills/mahler`:
 
-Your directory structure should look like:
+```bash
+git clone https://github.com/sinaida-space/mahler-the-orchestrator.git ~/mahler-the-orchestrator
+mkdir -p ~/.agents/skills
+ln -sfn ~/mahler-the-orchestrator/skills/mahler ~/.agents/skills/mahler
 ```
-~/.claude/skills/
-├── mahler/
-│   ├── .claude-plugin/
-│   │   └── plugin.json
-│   ├── agents/
-│   ├── commands/
-│   └── skills/
-```
+
+Keep the full repository intact so relative paths to `commands/mahler.md` and `agents/*.md` resolve cleanly through the symlink.
 
 ## Verify Installation
 
-Start a **new Claude Code session** and run:
+### Claude Code
+
+Start a new Claude Code session and run:
 
 ```bash
 claude plugin list
 ```
 
-You should see:
-```
-Skills-directory plugins (.claude/skills/*):
+You should see `mahler@skills-dir` listed as loaded, and `/mahler` available as a command.
 
-  ❯ mahler@skills-dir
-    Version: 1.0.0
-    Scope: user
-    Status: ✔ loaded
-```
+### Antigravity and other `~/.agents` runtimes
 
-## First Time Using Mahler
-
-Type `/mahler` in a Claude Code session to launch the orchestrator.
-
-If you get "unknown command," you may need to:
-1. Restart your Claude Code session
-2. Check that the plugin is in the correct directory (`~/.claude/skills/mahler`)
-3. Run `claude plugin list` to verify it loaded
+Start a new session and check that `mahler` appears in your available skills list. Ask the agent to “orchestrate with Mahler” or “use `/mahler`”.
 
 ## Troubleshooting
 
-### "Plugin not found"
-- Make sure the folder is named exactly `mahler` (lowercase)
-- Verify it's in `~/.claude/skills/`, not somewhere else
-- Restart Claude Code
+### Skill or plugin not found
 
-### "/mahler command doesn't work"
-- The command loads on session startup. Restart your session.
-- Check `claude plugin list` — the plugin should show "✔ loaded"
+- Make sure the symlink points to `.../skills/mahler` (the folder containing `SKILL.md`), so `~/.agents/skills/mahler/SKILL.md` exists.
+- For Claude Code, verify the repository root sits at `~/.claude/skills/mahler` with `.claude-plugin/plugin.json`.
+- Start a new session so the runtime rescans skills and plugins.
 
-### "Model not available"
-- Pro plan? Mahler degrades gracefully using your current model
-- The Planner starts on the chat's own model and effort and falls back only if the spawn is rejected
+### Model not available
+
+- Mahler never assumes a fixed model list.
+- The Planner starts on the session’s own model and effort, and falls back down the tier ladder (`heavy` → `standard` at high effort → Solo mode) only if a spawn is rejected. See `skills/mahler/references/runtime-adapters.md`.
 
 ---
 
 ## What Gets Installed
 
-The plugin includes:
-
 | Component | Purpose |
-|-----------|---------|
-| `/mahler` command | Launch the 4-phase orchestrator |
-| Planner agent | Brainstorm + decompose + route tasks |
-| Developer agents | Execute on Opus/Sonnet/Haiku |
-| Routing skill | Decision tree for model assignment |
-| Reference docs | Interrogation protocol, routing guide |
+|---|---|
+| `skills/mahler/SKILL.md` | Universal skill entry point (`~/.agents/skills/mahler`) |
+| `commands/mahler.md` | Full 5-phase orchestrator protocol (`/mahler` in Claude Code) |
+| `skills/mahler/references/runtime-adapters.md` | Model tier, tool, worktree, and scratchpad mappings per host |
+| `agents/*.md` | Planner, Senior Developer, Developer, Assistant, and Reviewer briefs |
+| `skills/mahler/references/*.md` | Interrogation, architecture patterns, routing, modes, context budget, pipeline |
 
 ## Next Steps
 
-1. Read the [README](../README.md) for context
-2. Try `/mahler` on a real project
-3. Check [ROUTING.md](ROUTING.md) if you want to understand model assignments
-4. Refer to [INTERROGATION.md](INTERROGATION.md) for Phase 0 best practices
+1. Read the [README](../README.md) for an overview
+2. Check [ROUTING.md](ROUTING.md) for the universal tier decision tree
+3. Review [INTERROGATION.md](INTERROGATION.md) for Phase 0 best practices

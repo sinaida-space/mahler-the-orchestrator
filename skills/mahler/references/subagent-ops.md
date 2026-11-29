@@ -8,7 +8,7 @@ Every subagent writes a full report to a file before finishing.
 
 **Path:** `<scratchpad-session>/reports/<agent-name>.md`
 
-The orchestrator provides this path explicitly in every dispatch prompt. The scratchpad path is in the system prompt (see session environment).
+The orchestrator provides this path explicitly in every task brief (see `runtime-adapters.md` for host scratchpad paths: session scratchpad in Claude Code, `<Artifact Directory Path>/scratch/reports/` in Antigravity, or `/tmp/mahler-reports/<session>/` on generic hosts).
 
 **Digest rule:** The final message sent back must be a self-sufficient digest ≤15 lines + the path to the full report.
 
@@ -79,7 +79,7 @@ Every dispatch includes the budget lines from `context-budget.md` (tool-call cap
 
 An agent finishes but sends only an idle notification with no digest.
 
-**First move:** `SendMessage(to: <agent-id>, "Please send your report digest and path to your report file via SendMessage to main.")` — this works reliably.
+**First move:** send a follow-up message via the host agent-messaging tool (`SendMessage` / `send_message`, e.g. `"Please send your report digest and path to your report file."`) — this works reliably.
 
 **If agent is dead:** Read `<scratchpad>/reports/<agent-name>.md` directly. The file should exist if the agent followed protocol before dying.
 
@@ -124,18 +124,18 @@ When a reader needs to present N options: return all N with objective attributes
 
 ## Effort Routing
 
-Effort is assigned **per task**, not per role — read `${CLAUDE_PLUGIN_ROOT}/skills/mahler/references/model-routing.md` for the full decision tree. The Planner sets it in the PRD's Effort column (Phase 2); the dispatcher carries it into every implementer and verifier prompt explicitly — it is never left to a model's default.
+Effort is assigned **per task**, not per role — read `model-routing.md` and `runtime-adapters.md` for the full decision tree and host mappings. The Planner sets it in the project brief's Effort column (Phase 2); the dispatcher carries it into every implementer and verifier prompt explicitly — it is never left to a model's default.
 
 Role-level floors and ceilings (the task-level rubric picks the exact value within these):
 - **Planner / Orchestrator**: always `high` — never lower (judgment is the whole job), never `xhigh`/`ultrathink` by default
 - **Implementers**: `low`–`high`, task-dependent. `medium` is the common case for a complete spec; `low` only for zero-judgment mechanical work; `high` only when judgment survives into execution
 - **Verifiers**: always `low` — they run a command and report what they see, never interpret
-- **Reviewer** (Phase 4, `agents/reviewer.md`): always `high` — reading a full merged diff for correctness bugs and cross-task conflicts is judgment-heavy, never route it lower. Distinct from a verifier: reviewer reads code, verifier only runs a command.
-- **Escalation to `high`** for an implementer happens on the ladder (see github-pipeline.md), specifically after the verifier's diagnosis says "didn't think hard enough," not preemptively
+- **Reviewer** (Phase 4, `../../agents/reviewer.md`): always `high` — reading a full merged diff for correctness bugs and cross-task conflicts is judgment-heavy, never route it lower. Distinct from a verifier: reviewer reads code, verifier only runs a command.
+- **Escalation to `high`** for an implementer happens on the ladder (see `github-pipeline.md`), specifically after the verifier's diagnosis says "didn't think hard enough," not preemptively
 
 ## Communication Discipline
 
 - One short pipeline status per turn: todo list with done / in progress / blocked
 - Don't paraphrase agent reports back to the user — only the decision and next action
 - Don't claim progress on things you haven't verified in tool results this session
-- When limit is low: drop an execution mode (see `${CLAUDE_PLUGIN_ROOT}/skills/mahler/references/execution-modes.md`) — collapse agents first, lower effort second; never skip writing specs to compensate
+- When limit is low: drop an execution mode (see `execution-modes.md`) — collapse agents first, lower effort second; never skip writing specs to compensate
