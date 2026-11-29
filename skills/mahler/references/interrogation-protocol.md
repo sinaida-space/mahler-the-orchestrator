@@ -2,19 +2,19 @@
 
 Phase 0 is the most important phase. Every token spent here saves 10x in Phase 3 (the GitHub pipeline).
 
-## Delivery: AskUserQuestion tool, always
+## Delivery: interactive choice dialogue, always
 
-Every question in this phase MUST be asked via the `AskUserQuestion` tool so the user gets the interactive "choose an option" dialogue. Never print questions as plain text and wait for a reply.
+Every question in this phase MUST be asked via the host's interactive choice tool (`AskUserQuestion` in Claude Code, `ask_question` in Antigravity — see `runtime-adapters.md`) so the user gets the interactive "choose an option" dialogue. Never print questions as plain text and wait for a reply.
 
 - Batch up to 4 questions per tool call; chain additional calls for the rest.
-- Give each question 2-4 mutually exclusive options: short label + a description stating the implication of choosing it. The tool adds "Other" automatically — don't add your own.
-- Use `multiSelect: true` when choices aren't mutually exclusive.
-- Use the `header` field as a short chip matching the hat or topic: "Platform", "Feel", "Risks", "Done means", "Repo". Never ask about budget or usage.
+- Give each question 2–4 mutually exclusive options: short label + a description stating the implication of choosing it. The tool adds "Other" automatically — don't add your own.
+- Use multi-select when choices aren't mutually exclusive.
+- Keep headers/labels short and matching the hat or topic: "Platform", "Feel", "Risks", "Done means", "Repo". Never ask about budget or usage.
 
 ## Pre-Check: Prompt Quality Audit
 
 Before writing Six Hats questions, run a 30-second audit of the original request.
-Read `${CLAUDE_PLUGIN_ROOT}/skills/mahler/references/prompt-quality.md` for the full checklist.
+Read `prompt-quality.md` (in this `references/` directory) for the full checklist.
 
 Quick gaps to catch:
 

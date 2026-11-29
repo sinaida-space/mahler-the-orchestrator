@@ -1,8 +1,10 @@
 # Model Routing Table
 
-Two independent dimensions per task: **model tier** (which model) and **effort level** (how hard it thinks). Route both — a hard task on the right model still needs the right effort, and an easy task on a capable model wastes tokens at high effort.
+Two independent dimensions per task: **capability tier** (`heavy` / `standard` / `fast`, mapped to host model names in `runtime-adapters.md`) and **effort level** (`low` / `medium` / `high`). Route both — a hard task on the right tier still needs the right effort, and an easy task on a capable tier wastes tokens at high effort.
 
-This table assumes the ideal ensemble. When a tier is unavailable in the user's subscription, or the budget is too tight for a fleet at all, apply the fallback ladder and execution modes in `execution-modes.md` **before** routing individual tasks.
+In the examples below, `heavy` = Claude `opus` / Antigravity `pro`, `standard` = Claude `sonnet` / Antigravity `inherit` or `flash`, `fast` = Claude `haiku` / Antigravity `flash_lite`. See `runtime-adapters.md` for other hosts.
+
+This table assumes the ideal ensemble. When a tier is unavailable in the active runtime, or the budget is too tight for a fleet at all, apply the fallback ladder and execution modes in `execution-modes.md` **before** routing individual tasks.
 
 ## Effort Decision Tree
 

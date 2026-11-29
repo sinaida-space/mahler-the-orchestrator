@@ -34,19 +34,19 @@ Break the work into the smallest independently executable subtasks. Each subtask
 - Be executable without knowledge of other subtasks' internals
 
 ### 3. Model Assignment
-Assign each subtask a model using this table:
+Assign each subtask a capability tier using this table (mapped to host model names via `../skills/mahler/references/runtime-adapters.md`):
 
-| Model | Use For | Token Cost |
-|-------|---------|------------|
-| opus | Shader math, GLSL, complex algorithms, architecture decisions, hard debugging, performance optimization, system design | highest |
-| sonnet | Web features (React/JS/CSS/HTML), API integration, tests, documentation, TouchDesigner Python, standard components | medium |
-| haiku | File ops, formatting, boilerplate, config, renaming, simple refactors, package.json, copy/paste patterns | lowest |
+| Tier | Claude / Antigravity | Use For | Token Cost |
+|------|----------------------|---------|------------|
+| `heavy` | `opus` / `pro` | Shader math, GLSL, complex algorithms, architecture decisions, hard debugging, performance optimization, system design | highest |
+| `standard` | `sonnet` / `inherit` or `flash` | Web features (React/JS/CSS/HTML), API integration, tests, documentation, TouchDesigner Python, standard components | medium |
+| `fast` | `haiku` / `flash_lite` | File ops, formatting, boilerplate, config, renaming, simple refactors, package.json, copy/paste patterns | lowest |
 
-**The Prime Directive**: always assign the cheapest model that can reliably complete the task. When in doubt between two tiers, choose the lower one — it's easier to escalate than to waste tokens.
+**The Prime Directive**: always assign the cheapest tier that can reliably complete the task. When in doubt between two tiers, choose the lower one — it's easier to escalate than to waste tokens.
 
 ### 4. Effort Assignment
 
-Model tier and effort are **independent decisions** — assign both. Read `${CLAUDE_PLUGIN_ROOT}/skills/mahler/references/model-routing.md` for the full effort decision tree.
+Capability tier and effort are **independent decisions** — assign both. Read `../skills/mahler/references/model-routing.md` for the full effort decision tree.
 
 Judge effort by how much unresolved judgment the task carries **after your spec is written** — not by which model executes it:
 

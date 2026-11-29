@@ -1,7 +1,7 @@
 {
   "name": "mahler",
   "version": "26.10.20",
-  "description": "Multi-model orchestrator that asks about the project first, then routes each task to the Claude model tier that fits it, so the strongest model is spent only where it is needed",
+  "description": "Universal multi-model orchestrator for Claude Code, Antigravity, and ~/.agents-compatible agents. Interrogates first, chooses the simplest architecture pattern, stops for project brief approval, and routes tasks across heavy, standard, and fast tiers.",
   "author": {
     "name": "Sinaida Krivchenko",
     "url": "https://sinaida.eu"

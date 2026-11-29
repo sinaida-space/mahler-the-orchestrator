@@ -1,6 +1,6 @@
 # Execution Modes & Model Availability
 
-Mahler adapts two things to the session's real conditions: **how much orchestration to use** (execution mode, driven by the task's shape) and **which models to route to** (availability ladder, driven by what the subscription actually offers). Both are decided before the PRD and stated in it — the user approves the spend model together with the plan.
+Mahler adapts two things to the session's real conditions: **how much orchestration to use** (execution mode, driven by the task's shape) and **which models to route to** (availability ladder, driven by what the active runtime actually offers — see `runtime-adapters.md` for tier-to-model bindings across Claude Code, Antigravity, and other hosts). Both are decided before the project brief and stated in it — the user approves the spend model together with the plan.
 
 ## Lean by default — never ask about budget
 

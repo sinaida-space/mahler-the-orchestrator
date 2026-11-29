@@ -1,38 +1,45 @@
-# Model Routing Decision Tree
+# Model routing decision tree
 
-When Mahler decomposes your project into subtasks, each task gets assigned a model. Use this guide to understand *why* each task goes where.
+When Mahler decomposes your project into subtasks, each task gets two independent assignments: a **capability tier** (`fast`, `standard`, or `heavy`) and an **effort level** (`low`, `medium`, or `high`). Each runtime maps the three tiers to its real models using `skills/mahler/references/runtime-adapters.md`.
+
+## Runtime Tier Mapping
+
+| Tier | Claude Code | Antigravity | Other runtimes |
+|---|---|---|---|
+| **Fast** | `haiku` | `flash_lite` | Cheapest fast model |
+| **Standard** | `sonnet` | `inherit` / `flash` | Mid-tier general model |
+| **Heavy** | `opus` | `pro` | Strongest reasoning model |
 
 ## Quick Decision Tree
 
 ```
 Is this mechanical? (formatting, config, boilerplate, file ops)
-  → YES → haiku (cheapest)
+  → YES → fast (cheapest)
   → NO ↓
 
 Is this standard implementation? (web features, tests, docs, API)
-  → YES → sonnet (standard)
+  → YES → standard
   → NO ↓
 
 Is this complex? (shaders, architecture, algorithms, hard debugging)
-  → YES → opus (powerful)
-  → NO → sonnet (default to standard)
+  → YES → heavy (strongest)
+  → NO → standard (default)
 ```
 
-## Haiku: Lightweight Assistant
+## Fast tier: lightweight assistant
 
 **Use for:**
 - File operations (create, rename, copy)
 - Formatting (indentation, linting)
 - Boilerplate generation
-- Config files (package.json, tsconfig.json)
+- Config files (`package.json`, `tsconfig.json`)
 - Simple refactors and cleanup
-- Copying patterns
+- Copying established patterns
 
 **Why:**
-- Cheapest model
-- Perfect for predictable, mechanical tasks
-- Fast execution
-- No creativity needed
+- Lowest token cost
+- Fast execution on predictable, mechanical steps
+- Zero design ambiguity
 
 **Examples:**
 - Generate a `.gitignore`
@@ -42,7 +49,7 @@ Is this complex? (shaders, architecture, algorithms, hard debugging)
 
 ---
 
-## Sonnet: Standard Developer
+## Standard tier: developer and bulk reader
 
 **Use for:**
 - Web development (React, Vue, JS, CSS, HTML)
@@ -51,24 +58,23 @@ Is this complex? (shaders, architecture, algorithms, hard debugging)
 - Documentation and README files
 - TouchDesigner Python scripts
 - Standard component architecture
-- Debugging common issues
+- Bulk codebase reading (returning short digests)
+- Phase 4 diff review (at high effort)
 
 **Why:**
-- Balanced: smart enough for complex features, efficient on tokens
-- Understands web patterns and conventions
-- Good at explaining technical concepts
-- Reliable for most day-to-day work
+- Handles day-to-day engineering reliably at moderate token cost
+- Strong on web patterns, API contracts, and structured summaries
 
 **Examples:**
 - Build a React component
 - Write unit tests
 - Create API endpoints
 - Document a shader parameter
-- Build a state management system
+- Map a codebase before planning
 
 ---
 
-## Opus: Senior Developer
+## Heavy tier: senior developer
 
 **Use for:**
 - GLSL shader development (vertex, fragment, compute)
@@ -80,70 +86,68 @@ Is this complex? (shaders, architecture, algorithms, hard debugging)
 - Novel problem-solving
 
 **Why:**
-- Most powerful model
-- Excels at mathematical reasoning
-- Handles deep technical problems
-- Necessary for cutting-edge work
+- Highest reasoning depth for mathematical and architectural work
+- Reserved strictly for tasks where standard-tier models would loop or miss edge cases
 
 **Examples:**
-- Write a complex fragment shader with custom math
-- Optimize a rendering pipeline
-- Debug a mysterious performance issue
-- Design a system for handling 10k+ particles in real-time
-- Implement a procedural texture generation algorithm
+- Write a custom fragment shader with audio-reactive math
+- Optimize a real-time rendering pipeline
+- Debug a subtle concurrency bug
+- Design a system for 10 000+ real-time particles
 
 ---
 
-## Real Project Example: Interactive Projection
+## Real project example: interactive projection
 
 ```
 Project: Real-time audio-responsive shader projection
 
 Task 1: React component wrapper for WebGL canvas
-  → Model: sonnet (standard web pattern)
+  → Tier: standard (sonnet / flash), effort: medium
 
 Task 2: Fragment shader with audio input uniforms
-  → Model: opus (math-heavy, visual complexity)
+  → Tier: heavy (opus / pro), effort: high
 
 Task 3: Audio input preprocessing (Web Audio API)
-  → Model: sonnet (standard, known patterns)
+  → Tier: standard (sonnet / flash), effort: medium
 
-Task 4: Package.json configuration
-  → Model: haiku (mechanical)
+Task 4: package.json configuration
+  → Tier: fast (haiku / flash_lite), effort: low (inline)
 
 Task 5: README and documentation
-  → Model: haiku (mechanical) or sonnet (if needs explanation)
+  → Tier: standard (sonnet / flash), effort: medium
 ```
 
 ---
 
 ## The Prime Directive
 
-**Always assign the cheapest model that can *reliably complete* the task.**
+**Always assign the cheapest tier that can *reliably complete* the task.**
 
-- Don't use Opus for CSS styling (Sonnet handles it)
-- Don't use Sonnet for config file generation (Haiku handles it)
-- When in doubt between two tiers, choose cheaper — escalate only on failure
+- Keep CSS styling on `standard` rather than `heavy`
+- Keep config edits and renames on `fast` rather than `standard`
+- When uncertain between two tiers, start lower and escalate on observed failure
 
 ---
 
 ## Escalation
 
 If an agent returns an error or incomplete result:
-- Haiku task failing? → Re-run with Sonnet
-- Sonnet task hitting a wall? → Escalate to Opus
-- Planner model unavailable? → Drop one rung (opus → sonnet-high → orchestrator itself)
+- First failure: raise effort on the same tier before changing models
+- `fast` task failing on capability → move up to the `standard` tier
+- `standard` task hitting a capability wall → move up to the `heavy` tier
+- Planner model unavailable → drop one rung (`heavy` → `standard` at high effort → orchestrator itself)
 
 ---
 
-## Token Cost Estimate
+## Reference Token Split
 
-Assuming 1M token budget:
+Assuming a 1 000 000 token budget:
 
-| Allocation | Tokens | Best For |
-|-----------|--------|----------|
-| Haiku (40%) | 400k | Mechanical work, cleanup |
-| Sonnet (40%) | 400k | Standard features, tests |
-| Opus (20%) | 200k | Complex/novel work |
+| Tier | Share | Best For |
+|---|---|---|
+| Fast (40%) | 400k | Mechanical work, cleanup, command verification |
+| Standard (40%) | 400k | Standard features, tests, bulk reading, review |
+| Heavy (20%) | 200k | Complex shaders, architecture, hard debugging |
 
-This is a starting point. Your real allocation depends on your project.
+Treat this as a starting baseline. Your actual split follows the shape of each project.

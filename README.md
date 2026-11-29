@@ -2,33 +2,33 @@
 
 # Mahler: The Orchestrator
 
-A multi-model Claude plugin that routes your creative and technical work to the AI model that fits each task.
+A universal multi-model orchestrator skill and plugin for Claude Code and Antigravity, plus any agent that reads `~/.agents/skills/`. It routes your creative and technical work to the model tier that fits each task.
 
 ---
 
 ## Why Mahler?
 
-**Gustav Mahler** conducted orchestras by bringing out the best in each musician. He didn't ask the violins to play tuba parts. This plugin does the same thing with Claude's model ensemble.
+**Gustav Mahler** conducted orchestras by bringing out the best in each musician. He didn’t ask the violins to play tuba parts. This orchestrator does the same thing across your agent’s model ensemble.
 
-The name is also a small tribute to my ballet life. I love the *Adagio* from Mahler's 5th Symphony. That piece is about finding beauty in complexity, which feels right for this tool.
+The name is also a small tribute to my ballet life. I love the *Adagio* from Mahler’s 5th Symphony. That piece is about finding beauty in complexity, which feels right for this tool.
 
 ---
 
 ## The problem it solves
 
-You're on a limited token budget (Pro plan, anyone?). You have a complex project: maybe a shader + a web app + some interactive TouchDesigner piece. If you throw everything at Claude's most powerful model, you burn tokens on tasks that don't need that power.
+You’re on a limited token budget. You have a complex project: maybe a shader paired with a web app and an interactive TouchDesigner piece. If you throw everything at your strongest model, you burn tokens on tasks that don’t need that power.
 
 **Mahler solves this by:**
 - Asking the right questions *first* (fewer tokens spent on wrong directions)
 - Choosing the simplest architecture that fits, so a one-call task never becomes a three-agent pipeline
 - Breaking your project into subtasks, only as far as that architecture needs
-- Routing each task to the model it needs
-- Handling complex work (shaders, architecture) with Opus
-- Handling standard stuff (CSS, tests, docs) with Sonnet
-- Handling mechanical work (formatting, boilerplate) with Haiku
-- Orchestrating everything with the strongest model your plan offers (the chat's own model and effort) for planning
+- Routing each task to one of three universal tiers, mapped per runtime:
+  - **Heavy** (`opus` on Claude, `pro` on Antigravity) for shaders and architecture
+  - **Standard** (`sonnet` on Claude, `inherit` or `flash` on Antigravity) for web features and test suites
+  - **Fast** (`haiku` on Claude, `flash_lite` on Antigravity) for boilerplate and config files
+- Orchestrating with the strongest model your session offers for planning
 
-Result: each task runs on the model suited to it.
+Result: each task runs on the tier suited to it.
 
 ---
 
@@ -51,16 +51,16 @@ The Planner synthesizes your answers and produces:
 - A decomposition plan, only as deep as the pattern needs
 - Model and effort routing for each task
 
-The Planner runs on the strongest model your subscription can spawn, picked at run time: Opus → Sonnet (high effort) → Mahler itself. On Pro that means Opus (currently Opus 5.5). Model aliases resolve to the newest release of each family, so a new Opus is picked up without any change to Mahler.
+The Planner runs on the strongest model your session can spawn, resolved at run time through `skills/mahler/references/runtime-adapters.md` (for example `opus` → `sonnet` high → Mahler itself on Claude Code, or `inherit` → `pro` → Mahler itself on Antigravity). Model aliases resolve to the newest release of each family, so new models are picked up without changing Mahler.
 
 ### Phase 2: PRD approval
-Mahler turns the plan into a short spec with scope, architecture, task table, token estimate and execution mode, and then stops. Nothing is built and no agent is spawned until you approve it.
+Mahler turns the plan into a short spec with scope, architecture, task table, token estimate, and execution mode, and then stops. Nothing is built and no agent is spawned until you approve it.
 
 ### Phase 3: Execution
-Tasks run through a GitHub-issue-first pipeline, each on the right model:
-- **Opus** → Shaders, complex algorithms, architecture decisions, hard debugging
-- **Sonnet** → Web features, tests, docs, API integration, standard implementation
-- **Haiku** → File operations, formatting, boilerplate, config changes
+Tasks run through a GitHub-issue-first pipeline, each on the right capability tier:
+- Heavy (`opus` / `pro`) → Shaders, complex algorithms, architecture decisions, hard debugging
+- Standard (`sonnet` / `inherit` or `flash`) → Web features, tests, docs, API integration
+- Fast (`haiku` / `flash_lite`) → File operations, formatting, boilerplate, config changes
 
 Each agent gets a focused brief and has to earn its spawn overhead: work smaller than a spawn is done inline, adjacent tasks merge, and one verifier covers a group rather than one per task.
 
@@ -89,23 +89,26 @@ It starts at the cheapest pattern and moves up only when a specific failure dema
 
 ## Installation
 
-### Quick start
+### Quick start (Claude Code + universal `~/.agents/skills/`)
 
-1. **Copy the plugin** to your Claude Code installation:
+1. **Clone the repository** into `~/.claude/skills/mahler`:
    ```bash
-   git clone https://github.com/sinaida-space/mahler-the-orchestrator.git
-   cp -r mahler-the-orchestrator ~/.claude/skills/mahler
+   git clone https://github.com/sinaida-space/mahler-the-orchestrator.git ~/.claude/skills/mahler
    ```
 
-2. **Start a new Claude Code session** (reload to register the command)
+2. **Link into `~/.agents/skills/`** so Antigravity and other `~/.agents`-compatible agents share the exact same live skill:
+   ```bash
+   mkdir -p ~/.agents/skills
+   ln -sfn ~/.claude/skills/mahler/skills/mahler ~/.agents/skills/mahler
+   ```
 
-3. **Type `/mahler`** to launch the orchestrator
+3. **Start a new session** in Claude Code, Antigravity, or any `~/.agents`-compatible agent and invoke `/mahler` (or ask to orchestrate with Mahler).
 
 ### What you get
 
-- **`/mahler` command** → Launches the full 5-phase workflow
-- **`/mahler` skill** → Provides routing logic and interrogation templates
-- **Four agent roles** → Planner (strongest available model), Senior Developer (Opus), Developer (Sonnet), Assistant (Haiku)
+- **`/mahler` command and skill** → Launches the full 5-phase workflow across runtimes
+- **Runtime adapter** (`skills/mahler/references/runtime-adapters.md`) → Maps tiers, dialogue tools, subagents, worktrees, and scratchpads to Claude Code, Antigravity, or generic hosts
+- **Five agent briefs** (`agents/`) → Planner, Senior Developer (`heavy`), Developer (`standard`), Assistant (`fast`), and fresh-context Reviewer
 
 ---
 
@@ -149,32 +152,20 @@ Run the build and tests against the merged result, review the full diff, test pe
 
 ## Model routing reference
 
-**Haiku** (cheapest, use by default):
-- File operations, formatting, boilerplate generation
-- Package.json changes, config files
-- Simple refactors, renaming, cleanup
-- Copying patterns
+| Tier | Claude Code | Antigravity | Typical work |
+|---|---|---|---|
+| **Fast** | `haiku` | `flash_lite` | File operations, formatting, boilerplate, config files, renaming, cleanup |
+| **Standard** | `sonnet` | `inherit` / `flash` | Web development (React, JS, CSS, HTML), APIs, tests, docs, TouchDesigner Python, bulk readers |
+| **Heavy** | `opus` | `pro` | GLSL shaders and math, complex algorithms, system architecture, hard debugging, optimization |
 
-**Sonnet** (standard, handles most work):
-- Web development (React, JS, CSS, HTML)
-- API integration, standard features
-- Tests and documentation
-- TouchDesigner Python scripts
-- Component architecture
-
-**Opus** (expensive, use only when needed):
-- GLSL shader development and math
-- Complex algorithms and system design
-- Hard debugging and performance optimization
-- Architecture decisions
-- Novel problem-solving
+See `skills/mahler/references/runtime-adapters.md` for other runtimes and the availability fallback ladder.
 
 ---
 
 ## For your creative practice
 
 If you work with interactive projections, TouchDesigner, shaders, and web, this tool is built for you. Mahler understands:
-- Real-time performance constraints (60fps is non-negotiable)
+- Real-time performance constraints (60 fps is non-negotiable)
 - The interplay between art and technology
 - When to prioritize visual polish vs. technical elegance
 - Your creative decisions matter as much as the code
@@ -183,32 +174,33 @@ If you work with interactive projections, TouchDesigner, shaders, and web, this 
 
 ## Limitations
 
-- Mahler requires Claude Code, the CLI or an IDE extension.
-- Model switching needs Claude Pro, Max or the API. With a single model, Mahler keeps the same workflow.
-- The Planner uses the chat's own model and effort, and falls back to Opus → Sonnet → Mahler itself only if that is rejected.
+- Works natively in Claude Code and Antigravity, plus any agent that discovers `~/.agents/skills/*/SKILL.md`.
+- Multi-model switching needs a runtime with multiple tiers. On a single-model runtime, Mahler keeps the same 5-phase workflow in Solo mode.
+- The Planner uses the session’s own model and effort, and falls back down the tier ladder only if a spawn is rejected.
 - The prose check in review uses the [typography skill](https://github.com/sinaida-space/tardis_type) when it is installed, and is skipped without it.
 - Mahler routes the work, and your creative decisions drive the direction.
 
 ---
 
-## What's Included
+## What’s Included
 
 - **Installation guide** → `docs/INSTALLATION.md`
 - **Model routing decision tree** → `docs/ROUTING.md`
 - **Interrogation protocol** → `docs/INTERROGATION.md`
+- **Runtime adapters** → `skills/mahler/references/runtime-adapters.md`
 - **Example workflows** → `examples/`
 
 ---
 
 ## Questions?
 
-If Mahler doesn't work as expected or you have ideas for improvement, [open an issue](https://github.com/sinaida-space/mahler-the-orchestrator/issues).
+If Mahler doesn’t work as expected or you have ideas for improvement, [open an issue](https://github.com/sinaida-space/mahler-the-orchestrator/issues).
 
 ---
 
 ## About
 
-Designed by **Sinaida Krivchenko**, a new media artist working with interactive projections, TouchDesigner and AI agents.
+Designed by **Sinaida Krivchenko**, a new media artist working with interactive projections, TouchDesigner, GLSL shaders, and AI agents.
 
 - [Website](https://sinaida.eu/)
 - [Instagram](https://www.instagram.com/sin.ai.da/)
@@ -216,7 +208,7 @@ Designed by **Sinaida Krivchenko**, a new media artist working with interactive 
 
 ---
 
-**Ready to orchestrate?** Start your Claude Code session and type `/mahler`.
+**Ready to orchestrate?** Start a session in Claude Code or Antigravity (or any `~/.agents`-compatible agent) and invoke `/mahler`.
 
 ## License
 
