@@ -203,7 +203,7 @@ If Mahler doesn’t work as expected or you have ideas for improvement, [open an
 Designed by **Sinaida Krivchenko**, a new media artist working with interactive projections, TouchDesigner, GLSL shaders, and AI agents.
 
 - [Website](https://sinaida.eu/)
-- [Instagram](https://www.instagram.com/sin.ai.da/)
+- [Instagram](https://www.instagram.com/theswansarenotwhattheyseem/)
 - A small tribute to Gustav Mahler and the ballet dancers who taught me to see rhythm in complexity
 
 ---
