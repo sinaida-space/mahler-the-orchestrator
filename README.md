@@ -177,7 +177,7 @@ If you work with interactive projections, TouchDesigner, shaders, and web, this 
 - Works natively in Claude Code and Antigravity, plus any agent that discovers `~/.agents/skills/*/SKILL.md`.
 - Multi-model switching needs a runtime with multiple tiers. On a single-model runtime, Mahler keeps the same 5-phase workflow in Solo mode.
 - The Planner uses the session’s own model and effort, and falls back down the tier ladder only if a spawn is rejected.
-- The prose check in review uses the [typography skill](https://github.com/sinaida-space/tardis_type) when it is installed, and is skipped without it.
+- The prose check in review uses the [typography skill](https://github.com/sinaida-space/sintype) when it is installed, and is skipped without it.
 - Mahler routes the work, and your creative decisions drive the direction.
 
 ---
